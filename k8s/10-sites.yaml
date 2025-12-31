@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sites
+  namespace: sna
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sites
+  template:
+    metadata:
+      labels:
+        app: sites
+    spec:
+      containers:
+      - name: sites
+        image: sna-sites:1.0.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: sites-data
+          mountPath: /data
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: sites-data
+        persistentVolumeClaim:
+          claimName: sites-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sites
+  namespace: sna
+spec:
+  selector:
+    app: sites
+  ports:
+  - port: 80
+    targetPort: 8080
+  type: ClusterIP

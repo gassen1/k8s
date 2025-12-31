@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pricing-config
+  namespace: sna
+data:
+  PRICING_ADULT: "15"
+  PRICING_CHILD: "8"
+  SITE_METADATA: |
+    {
+      "Carthage": "Site UNESCO",
+      "Dougga": "Site Romain",
+      "El Jem": "Amphithéâtre"
+    }

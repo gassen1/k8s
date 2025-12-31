@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fouilles
+  namespace: sna
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: fouilles
+  template:
+    metadata:
+      labels:
+        app: fouilles
+    spec:
+      containers:
+      - name: fouilles
+        image: sna-fouilles:1.0.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fouilles
+  namespace: sna
+spec:
+  selector:
+    app: fouilles
+  ports:
+  - port: 80
+    targetPort: 8080
+  type: ClusterIP
